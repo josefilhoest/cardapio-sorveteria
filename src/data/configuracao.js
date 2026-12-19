@@ -6,20 +6,13 @@ export const configuracao = {
     pedidoMinimo: 0,
 
     bairros: [
-        {
-            id: "centro",
-            nome: "Centro",
-            taxa: 3,
-        },
-        {
-            id: "bairro-1",
-            nome: "Bairro 1",
-            taxa: 5,
-        },
-        {
-            id: "bairro-2",
-            nome: "Bairro 2",
-            taxa: 7,
-        },
+        { id: "palmeira", nome: "Palmeira", taxa: 2 },
+        { id: "pedro-novo", nome: "Pedro Novo", taxa: 3 },
+        { id: "corrego-cajueiro", nome: "Córrego até Cajueiro", taxa: 5 },
+        { id: "corrego-apos-igreja", nome: "Córrego depois da igreja", taxa: 10 },
+        { id: "alto-alegre", nome: "Alto Alegre", taxa: 12 },
+        { id: "varzea-redonda", nome: "Várzea Redonda", taxa: 7 },
+        { id: "pirangi", nome: "Pirangi", taxa: 7 },
+        { id: "pirangi-pedro-poe", nome: "Pirangi até Pedro Poé", taxa: 8 },
     ],
 };

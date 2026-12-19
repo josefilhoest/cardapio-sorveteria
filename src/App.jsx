@@ -1,27 +1,190 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
 import { formatarMoeda } from "./utils/moeda";
 import "./App.css";
 import { useCarrinho } from "./hooks/useCarrinho";
-import { categorias, produtos } from "./data/produtos";
+import {
+  categorias as categoriasEstaticas,
+  produtos as produtosEstaticos,
+} from "./data/produtos";
 import { ProdutoCard } from "./components/ProdutoCard";
 import { configuracao } from "./data/configuracao";
+import { apiUrl } from "./utils/api";
 
+function obterImagemDoProduto(imagem) {
+  if (!imagem) {
+    return `${import.meta.env.BASE_URL}favicon.svg`;
+  }
+
+  return /^https?:\/\//i.test(imagem) ? imagem : apiUrl(imagem);
+}
 
 function App() {
-
+  const {
+    estabelecimentoId: estabelecimentoIdDaUrl,
+    mesaId,
+  } = useParams();
   const [categoriaAtiva, setCategoriaAtiva] = useState("todos");
+  const [estabelecimento, setEstabelecimento] = useState(null);
+  const [mesa, setMesa] = useState(null);
+  const [comanda, setComanda] = useState(null);
+  const [categorias, setCategorias] =
+    useState(categoriasEstaticas);
+  const [produtos, setProdutos] =
+    useState(produtosEstaticos);
+  const [carregandoCardapio, setCarregandoCardapio] =
+    useState(Boolean(estabelecimentoIdDaUrl || mesaId));
   const {
     itens: carrinho,
     adicionarItem: adicionarAoCarrinho,
     removerItem: removerDoCarrinho,
     diminuirQuantidade,
+    setItens: limparCarrinho,
   } = useCarrinho();
   const [nomeCliente, setNomeCliente] = useState("");
   const [endereco, setEndereco] = useState("");
   const [formaPagamento, setFormaPagamento] = useState("");
   const [bairroSelecionado, setBairroSelecionado] = useState("");
   const [erroPedido, setErroPedido] = useState("");
+  const [sucessoPedido, setSucessoPedido] = useState("");
   const [trocoPara, setTrocoPara] = useState("");
+
+  useEffect(() => {
+    if (!estabelecimentoIdDaUrl && !mesaId) {
+      return;
+    }
+
+    let ativo = true;
+
+    async function carregarCardapio() {
+      try {
+        let estabelecimentoDados;
+        let estabelecimentoId;
+
+        if (mesaId) {
+          const mesaResposta = await fetch(
+            apiUrl(`/api/mesas/publico/${mesaId}/abrir`),
+            { method: "POST" }
+          );
+          const mesaDados = await mesaResposta.json();
+
+          if (!mesaResposta.ok) {
+            throw new Error(
+              mesaDados.mensagem ||
+              "Mesa indisponível."
+            );
+          }
+
+          estabelecimentoDados = mesaDados.estabelecimento;
+          estabelecimentoId = mesaDados.estabelecimento.id;
+
+          if (ativo) {
+            setMesa(mesaDados.mesa);
+            setComanda(mesaDados.comanda);
+          }
+        } else {
+          const estabelecimentoResposta = await fetch(
+            apiUrl(
+              `/api/estabelecimentos/publico/${estabelecimentoIdDaUrl}`
+            )
+          );
+          estabelecimentoDados =
+            await estabelecimentoResposta.json();
+
+          if (!estabelecimentoResposta.ok) {
+            throw new Error(
+              estabelecimentoDados.mensagem ||
+              "Cardápio indisponível."
+            );
+          }
+
+          estabelecimentoId =
+            Number(estabelecimentoIdDaUrl);
+        }
+
+        const categoriasResposta = await fetch(
+          apiUrl(
+            `/api/categorias?estabelecimentoId=${estabelecimentoId}`
+          )
+        );
+        const categoriasDados =
+          await categoriasResposta.json();
+
+        if (!categoriasResposta.ok) {
+          throw new Error(
+            categoriasDados.mensagem ||
+            "Não foi possível carregar categorias."
+          );
+        }
+
+        const produtosResposta = await fetch(
+          apiUrl(
+            `/api/produtos?estabelecimentoId=${estabelecimentoId}`
+          )
+        );
+        const produtosDados =
+          await produtosResposta.json();
+
+        if (!produtosResposta.ok) {
+          throw new Error(
+            produtosDados.mensagem ||
+            "Não foi possível carregar produtos."
+          );
+        }
+
+        if (ativo) {
+          setEstabelecimento(estabelecimentoDados);
+          setCategorias([
+            { id: "todos", nome: "Todos" },
+            ...categoriasDados
+              .filter((categoria) => categoria.ativa)
+              .map((categoria) => ({
+                id: categoria.slug,
+                nome: categoria.nome,
+              })),
+          ]);
+          setProdutos(
+            produtosDados
+              .filter(
+                (produto) =>
+                  produto.ativo &&
+                  produto.disponivel
+              )
+              .map((produto) => ({
+                ...produto,
+                id: String(produto.id),
+                produtoId: produto.id,
+                categoria:
+                  produto.categoria?.slug ||
+                  String(produto.categoriaId),
+                preco: Number(produto.preco),
+                imagem: obterImagemDoProduto(produto.imagem),
+              }))
+          );
+          document.title =
+            `${estabelecimentoDados.nomeFantasia ||
+              estabelecimentoDados.nome} - Cardápio`;
+        }
+      } catch (error) {
+        if (ativo) {
+          setErroPedido(error.message);
+          setProdutos([]);
+          setCategorias([{ id: "todos", nome: "Todos" }]);
+        }
+      } finally {
+        if (ativo) {
+          setCarregandoCardapio(false);
+        }
+      }
+    }
+
+    carregarCardapio();
+
+    return () => {
+      ativo = false;
+      document.title = "cardapio-sorveteria";
+    };
+  }, [estabelecimentoIdDaUrl, mesaId]);
 
   const produtosVisiveis = produtos.filter((produto) =>
     categoriaAtiva === "todos"
@@ -68,15 +231,15 @@ function App() {
       return "Adicione pelo menos um produto.";
     }
 
-    if (!nomeCliente.trim()) {
-      return "Informe seu nome.";
+    if (!nomeCliente.trim() || nomeCliente.trim().length > 120) {
+      return "Informe seu nome (até 120 caracteres).";
     }
 
-    if (!endereco.trim()) {
+    if (!mesaId && !endereco.trim()) {
       return "Informe seu endereço.";
     }
 
-    if (!bairroSelecionado) {
+    if (!mesaId && !bairroSelecionado) {
       return "Selecione o bairro.";
     }
 
@@ -160,7 +323,7 @@ ${icones.peso} + valor do Açaí após a pesagem`
     return mensagem;
   };
 
-  const finalizarPedido = () => {
+  const finalizarPedido = async () => {
     const erro = validarPedido();
 
     if (erro) {
@@ -169,9 +332,88 @@ ${icones.peso} + valor do Açaí após a pesagem`
     }
 
     setErroPedido("");
+    setSucessoPedido("");
 
     const mensagem = montarMensagemPedido();
 
+    try {
+      const estabelecimentoId =
+        Number(
+          estabelecimentoIdDaUrl ||
+          mesa?.estabelecimentoId ||
+          import.meta.env.VITE_ESTABELECIMENTO_ID
+        );
+
+      if (!estabelecimentoId) {
+        throw new Error(
+          "VITE_ESTABELECIMENTO_ID não configurado."
+        );
+      }
+
+      const resposta = await fetch(
+        apiUrl("/api/pedidos"),
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            estabelecimentoId,
+            nomeCliente: nomeCliente.trim(),
+            enderecoEntrega: mesa ? null : endereco,
+            bairroId: mesa ? null : bairroSelecionado,
+            bairro: mesa
+              ? `Mesa ${mesa.numero}`
+              : bairro?.nome,
+            mesaId: mesa?.id,
+            comandaId: comanda?.id,
+            formaPagamento:
+              formaPagamento === "pix"
+                ? "PIX"
+                : formaPagamento === "dinheiro"
+                  ? "DINHEIRO"
+                  : "CARTAO",
+            trocoPara: trocoPara || null,
+            itens: carrinho.map((item) => ({
+              produtoId: item.produtoId || item.id,
+              nomeProduto: item.nome,
+              quantidade: item.quantidade,
+              tipoPreco: item.precoPorPeso
+                ? "PESO"
+                : "FIXO",
+              complementos: item.complementos || [],
+            })),
+          }),
+        }
+      );
+
+      const dados = await resposta.json();
+
+      if (!resposta.ok) {
+        setErroPedido(
+          dados.mensagem ||
+          "Não foi possível registrar o pedido."
+        );
+        return;
+      }
+
+      limparCarrinho([]);
+
+      if (mesa) {
+        setSucessoPedido(
+          `Pedido #${dados.pedido.numeroPedido} em nome de ${nomeCliente.trim()} enviado para a cozinha.`
+        );
+        return;
+      }
+    } catch (error) {
+      setErroPedido(
+        error.message ===
+          "VITE_ESTABELECIMENTO_ID não configurado."
+          ? error.message
+          : "Não foi possível conectar ao servidor."
+      );
+      return;
+    }
 
     const urlWhatsApp = new URL(
       "https://api.whatsapp.com/send"
@@ -179,7 +421,7 @@ ${icones.peso} + valor do Açaí após a pesagem`
 
     urlWhatsApp.searchParams.set(
       "phone",
-      configuracao.whatsapp
+      estabelecimento?.whatsapp || configuracao.whatsapp
     );
 
     urlWhatsApp.searchParams.set(
@@ -192,6 +434,11 @@ ${icones.peso} + valor do Açaí após a pesagem`
 
 
   return (
+    carregandoCardapio ? (
+      <main className="App">
+        <p>Carregando cardápio...</p>
+      </main>
+    ) : (
     <main className="App">
       <header className="cabecalho">
         <div className="cabecalho-overlay"></div>
@@ -214,7 +461,9 @@ ${icones.peso} + valor do Açaí após a pesagem`
           />
 
           <p className="subtitulo-header">
-            Escolha seus favoritos e faça seu pedido pelo WhatsApp
+            {mesaId
+              ? "Escolha seus favoritos e envie o pedido pelo cardápio"
+              : "Escolha seus favoritos e faça seu pedido pelo WhatsApp"}
           </p>
 
           <div className="destaques-header">
@@ -347,24 +596,34 @@ ${icones.peso} + valor do Açaí após a pesagem`
         <h2>Dados do cliente</h2>
 
         <label>
-          Nome:
+          Nome do cliente:
           <input
             type="text"
             value={nomeCliente}
             onChange={(evento) => setNomeCliente(evento.target.value)}
             placeholder="Digite seu nome"
+            autoComplete="name"
+            maxLength={120}
+            required
           />
         </label>
+        {mesaId && (
+          <p>O nome ficará associado a este pedido. Você pode usar o mesmo nome nos próximos pedidos.</p>
+        )}
 
-        <label>
-          Endereço:
-          <input
-            type="text"
-            value={endereco}
-            onChange={(evento) => setEndereco(evento.target.value)}
-            placeholder="Rua, número e bairro"
-          />
-        </label>
+        {!mesaId && (
+          <>
+            <label>
+              Endereço:
+              <input
+                type="text"
+                value={endereco}
+                onChange={(evento) => setEndereco(evento.target.value)}
+                placeholder="Rua, número e bairro"
+              />
+            </label>
+          </>
+        )}
 
         <label>
           Forma de pagamento:
@@ -402,26 +661,34 @@ ${icones.peso} + valor do Açaí após a pesagem`
             </p>
           )}
 
-        <label>
-          Bairro:
-          <select
-            value={bairroSelecionado}
-            onChange={(evento) =>
-              setBairroSelecionado(evento.target.value)
-            }
-          >
-            <option value="">Selecione o bairro</option>
+        {!mesaId && (
+          <label>
+            Bairro:
+            <select
+              value={bairroSelecionado}
+              onChange={(evento) =>
+                setBairroSelecionado(evento.target.value)
+              }
+            >
+              <option value="">Selecione o bairro</option>
 
-            {configuracao.bairros.map((bairro) => (
-              <option key={bairro.id} value={bairro.id}>
-                {bairro.nome} - {formatarMoeda(bairro.taxa)}
-              </option>
-            ))}
-          </select>
-        </label>
+              {configuracao.bairros.map((bairro) => (
+                <option key={bairro.id} value={bairro.id}>
+                  {bairro.nome} - {formatarMoeda(bairro.taxa)}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         {erroPedido && (
           <p className="erro-pedido">
             {erroPedido}
+          </p>
+        )}
+        {sucessoPedido && (
+          <p className="sucesso-pedido" role="status">
+            {sucessoPedido} O atendimento também verá o nome para identificar
+            quem fez cada pedido.
           </p>
         )}
 
@@ -437,7 +704,11 @@ ${icones.peso} + valor do Açaí após a pesagem`
         <div className="rodape-conteudo">
 
           <div className="rodape-bloco">
-            <h3>Sorveteria Doce Mel</h3>
+            <h3>
+              {estabelecimento?.nomeFantasia ||
+                estabelecimento?.nome ||
+                configuracao.nome}
+            </h3>
 
             <p>
               Sabores especiais para adoçar seus momentos.
@@ -456,7 +727,9 @@ ${icones.peso} + valor do Açaí após a pesagem`
             </p>
 
             <p>
-              Pedidos pelo WhatsApp
+              {mesaId
+                ? "Pedidos encaminhados para atendimento e cozinha"
+                : "Pedidos pelo WhatsApp"}
             </p>
           </div>
 
@@ -472,7 +745,11 @@ ${icones.peso} + valor do Açaí após a pesagem`
                 allowFullScreen
                 loading="lazy"
                 referrerPolicy="strict-origin-when-cross-origin"
-                title="Localização da Sorveteria Doce Mel"
+                title={`Localização da ${
+                  estabelecimento?.nomeFantasia ||
+                  estabelecimento?.nome ||
+                  configuracao.nome
+                }`}
               />
             </div>
           </div>
@@ -480,12 +757,18 @@ ${icones.peso} + valor do Açaí após a pesagem`
         </div>
 
         <div className="rodape-final">
-          <span>© 2026 Sorveteria Doce Mel</span>
+          <span>
+            © 2026{" "}
+            {estabelecimento?.nomeFantasia ||
+              estabelecimento?.nome ||
+              configuracao.nome}
+          </span>
           <span>Desenvolvido por JF DEV</span>
         </div>
       </footer>
 
     </main>
+    )
   );
 }
 

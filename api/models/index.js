@@ -6,6 +6,7 @@ import Mesa from "./Mesa.js";
 import Comanda from "./Comanda.js";
 import Estabelecimento from "./Estabelecimento.js";
 import Usuario from "./Usuario.js";
+import Mensalidade from "./Mensalidade.js";
 
 
 Categoria.hasMany(Produto, {
@@ -149,6 +150,16 @@ Pedido.belongsTo(Estabelecimento, {
     as: "estabelecimento",
 });
 
+Estabelecimento.hasMany(Mensalidade, {
+    foreignKey: "estabelecimentoId",
+    as: "mensalidades",
+});
+
+Mensalidade.belongsTo(Estabelecimento, {
+    foreignKey: "estabelecimentoId",
+    as: "estabelecimento",
+});
+
 
 
 export {
@@ -160,4 +171,5 @@ export {
     Comanda,
     Estabelecimento,
     Usuario,
+    Mensalidade,
 };

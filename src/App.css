@@ -1122,6 +1122,17 @@ img {
     700;
 }
 
+.sucesso-pedido {
+  margin: 10px 0 16px;
+  padding: 11px 13px;
+  border: 1px solid #b8dfc7;
+  border-radius: 10px;
+  background: #e8f7ed;
+  color: #17653a;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
 
 /* =========================================================
    23. ACESSIBILIDADE - FOCO

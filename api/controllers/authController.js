@@ -2,6 +2,7 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 
 import Usuario from "../models/Usuario.js";
+import Estabelecimento from "../models/Estabelecimento.js";
 
 // ========================================
 // LOGIN
@@ -43,6 +44,39 @@ export const login = async (req, res) => {
             return res.status(403).json({
                 mensagem: "Usuário desativado.",
             });
+        }
+
+        if (
+            usuario.perfil !== "SUPER_ADMIN" &&
+            usuario.estabelecimentoId
+        ) {
+            const estabelecimento =
+                await Estabelecimento.findByPk(
+                    usuario.estabelecimentoId
+                );
+
+            if (!estabelecimento) {
+                return res.status(403).json({
+                    mensagem:
+                        "Estabelecimento não encontrado.",
+                });
+            }
+
+            if (!estabelecimento.ativo) {
+                return res.status(403).json({
+                    mensagem:
+                        "Estabelecimento desativado.",
+                });
+            }
+
+            if (
+                estabelecimento.licencaStatus !== "ATIVA"
+            ) {
+                return res.status(403).json({
+                    mensagem:
+                        "Licença do estabelecimento bloqueada ou suspensa.",
+                });
+            }
         }
 
         // ----------------------------------------
@@ -100,6 +134,23 @@ export const login = async (req, res) => {
                 perfil: usuario.perfil,
                 estabelecimentoId: usuario.estabelecimentoId,
             },
+            estabelecimento:
+                usuario.perfil === "SUPER_ADMIN"
+                    ? null
+                    : await Estabelecimento.findByPk(
+                        usuario.estabelecimentoId,
+                        {
+                            attributes: [
+                                "id",
+                                "nome",
+                                "nomeFantasia",
+                                "telefone",
+                                "whatsapp",
+                                "cidade",
+                                "estado",
+                            ],
+                        }
+                    ),
         });
     } catch (error) {
         console.error("Erro no login:", error);

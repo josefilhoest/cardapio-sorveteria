@@ -98,6 +98,10 @@ const Pedido = sequelize.define(
             allowNull: false,
             defaultValue: false,
         },
+        comandaId: {
+            type: DataTypes.INTEGER,
+            allowNull: true,
+        },
     },
     {
         tableName: "pedidos",

@@ -1,0 +1,422 @@
+.operacional-layout {
+    min-height: 100vh;
+    padding: 28px;
+    background: #f7f4ef;
+    color: #39232c;
+    font-family: Arial, sans-serif;
+}
+
+.operacional-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.operacional-cabecalho p,
+.operacional-cabecalho h1 {
+    margin: 0;
+}
+
+.operacional-cabecalho p {
+    color: #812342;
+    font-weight: bold;
+}
+
+.operacional-cabecalho h1 {
+    margin-top: 6px;
+    color: #64223d;
+}
+
+.operacional-usuario {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 4px 12px;
+    padding: 12px;
+    border-radius: 12px;
+    background: white;
+}
+
+.operacional-usuario span {
+    color: #93858a;
+    font-size: 12px;
+}
+
+.operacional-usuario button {
+    grid-column: 2;
+    border: 0;
+    border-radius: 8px;
+    background: #812342;
+    color: white;
+    cursor: pointer;
+    padding: 7px 10px;
+}
+
+.operacional-erro {
+    color: #a32626;
+}
+
+.operacional-sucesso {
+    color: #187044;
+}
+
+.operacional-vazio {
+    color: #93858a;
+}
+
+.operacional-alerta-prontos {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding: 18px;
+    border: 2px solid #e8ad32;
+    border-radius: 14px;
+    background: #fff4d6;
+    color: #563900;
+}
+
+.operacional-alerta-prontos h2,
+.operacional-alerta-prontos p {
+    margin: 0;
+}
+
+.operacional-alerta-prontos article {
+    display: grid;
+    gap: 4px;
+    padding-top: 8px;
+    border-top: 1px solid #e8d39d;
+}
+
+.operacional-status-pronto {
+    color: #8a5700;
+}
+
+.operacional-comprovantes {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding: 16px;
+    border: 1px solid #c9dfd0;
+    border-radius: 12px;
+    background: #f0faf3;
+}
+
+.operacional-comprovantes h2 {
+    margin: 0;
+    color: #17653a;
+}
+
+.operacional-comprovantes article {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.operacional-pagamentos-pedidos {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 8px;
+}
+
+.operacional-pagamentos-pedidos article {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border: 1px solid #eee2e6;
+    border-radius: 9px;
+}
+
+.operacional-pagamentos-pedidos article > div {
+    display: grid;
+    gap: 3px;
+}
+
+.operacional-pagamentos-pedidos article span {
+    color: #93858a;
+    font-size: 12px;
+}
+
+.operacional-comandas {
+    display: grid;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.operacional-comandas h2,
+.operacional-comandas p {
+    margin: 0;
+}
+
+.operacional-comandas h2 {
+    color: #64223d;
+}
+
+.operacional-comandas > p {
+    color: #75666b;
+}
+
+.operacional-comanda {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) minmax(160px, 220px) auto;
+    align-items: end;
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid #e9ddd3;
+    border-radius: 12px;
+    background: white;
+}
+
+.operacional-comanda > div {
+    display: grid;
+    gap: 5px;
+}
+
+.operacional-comanda > div strong {
+    color: #64223d;
+}
+
+.operacional-comanda > div span,
+.operacional-comanda-aviso {
+    color: #93858a;
+    font-size: 12px;
+}
+
+.operacional-comanda label {
+    display: grid;
+    gap: 5px;
+    color: #75666b;
+    font-size: 13px;
+}
+
+.operacional-comanda select,
+.operacional-comanda button {
+    min-height: 42px;
+    border: 1px solid #dec9d1;
+    border-radius: 9px;
+    background: white;
+    padding: 8px 10px;
+}
+
+.operacional-comanda button {
+    border: 0;
+    background: #812342;
+    color: white;
+    cursor: pointer;
+}
+
+.operacional-comanda button:disabled {
+    background: #b7a9ae;
+    cursor: not-allowed;
+}
+
+.operacional-comanda-aviso {
+    grid-column: 1 / -1;
+}
+
+.operacional-pedidos {
+    display: grid;
+    gap: 12px;
+}
+
+.operacional-pedido {
+    display: grid;
+    grid-template-columns: 1fr auto minmax(180px, 220px);
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    border: 1px solid #e9ddd3;
+    border-radius: 12px;
+    background: white;
+}
+
+.operacional-pedido-info {
+    display: grid;
+    gap: 5px;
+}
+
+.operacional-pedido-info strong,
+.operacional-total {
+    color: #64223d;
+}
+
+.operacional-pedido-info span {
+    color: #93858a;
+    font-size: 12px;
+}
+
+.operacional-itens {
+    display: grid;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.operacional-item {
+    display: grid;
+    gap: 3px;
+    padding: 9px;
+    border-left: 3px solid #812342;
+    border-radius: 6px;
+    background: #fff8f4;
+}
+
+.operacional-item strong {
+    color: #64223d;
+    font-size: 13px;
+}
+
+.operacional-pedido select {
+    min-height: 42px;
+    border: 1px solid #dec9d1;
+    border-radius: 9px;
+    background: white;
+    padding: 8px 10px;
+}
+
+.operacional-pedido button {
+    min-height: 42px;
+    border: 0;
+    border-radius: 9px;
+    background: #812342;
+    padding: 8px 12px;
+    color: white;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.operacional-acoes-pedido {
+    display: grid;
+    gap: 8px;
+}
+
+.operacional-pedido button.operacional-imprimir {
+    border: 1px solid #812342;
+    background: white;
+    color: #812342;
+}
+
+.operacional-modal-fundo {
+    position: fixed;
+    z-index: 20;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    overflow-y: auto;
+    padding: 18px;
+    background: #24151ccc;
+}
+
+.operacional-modal {
+    display: grid;
+    width: min(440px, 100%);
+    gap: 14px;
+    padding: 24px;
+    border-radius: 16px;
+    background: white;
+    box-shadow: 0 18px 60px #0004;
+}
+
+.operacional-modal h2,
+.operacional-modal p {
+    margin: 0;
+}
+
+.operacional-modal h2 {
+    color: #64223d;
+}
+
+.operacional-modal label {
+    display: grid;
+    gap: 6px;
+    color: #64223d;
+    font-weight: bold;
+}
+
+.operacional-modal input,
+.operacional-modal select {
+    min-height: 42px;
+    box-sizing: border-box;
+    border: 1px solid #dec9d1;
+    border-radius: 9px;
+    padding: 8px 10px;
+    font: inherit;
+}
+
+.operacional-modal-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.operacional-modal-acoes button,
+.operacional-comprovantes button,
+.operacional-pagamentos-pedidos button {
+    min-height: 40px;
+    border: 0;
+    border-radius: 8px;
+    background: #812342;
+    padding: 8px 12px;
+    color: white;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.operacional-modal-acoes button:disabled,
+.operacional-pagamentos-pedidos button:disabled {
+    background: #b7a9ae;
+    cursor: not-allowed;
+}
+
+.operacional-modal-acoes .operacional-botao-secundario {
+    border: 1px solid #dec9d1;
+    background: white;
+    color: #64223d;
+}
+
+.operacional-comprovantes button.operacional-botao-secundario {
+    border: 1px solid #c9dfd0;
+    background: white;
+    color: #17653a;
+}
+
+@media (max-width: 768px) {
+    .operacional-layout {
+        padding: 18px 12px;
+    }
+
+    .operacional-cabecalho,
+    .operacional-pedido {
+        align-items: stretch;
+    }
+
+    .operacional-cabecalho {
+        flex-direction: column;
+    }
+
+    .operacional-pedido {
+        grid-template-columns: 1fr;
+    }
+
+    .operacional-comanda {
+        grid-template-columns: 1fr;
+        align-items: stretch;
+    }
+
+    .operacional-comanda-aviso {
+        grid-column: auto;
+    }
+
+    .operacional-pagamentos-pedidos article {
+        grid-template-columns: 1fr;
+    }
+
+    .operacional-comprovantes article {
+        align-items: stretch;
+        flex-direction: column;
+    }
+}
